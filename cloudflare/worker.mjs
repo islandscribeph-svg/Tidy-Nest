@@ -1,3 +1,5 @@
+// Entry for the Worker. `.open-next/worker.js` is created by `npm run build:cloudflare`
+// and bundled by wrangler into worker-embedded.js on deploy. Do not commit that output.
 import nextWorker from "../.open-next/worker.js";
 
 // Daily Sheets backup. Stays idle until GOOGLE_SHEETS_BACKUP_ENABLED is exactly "1".

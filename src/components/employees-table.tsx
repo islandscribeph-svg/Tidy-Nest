@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import type { EmployeeSummary } from "@/lib/types";
 import { SelectButton } from "@/components/ui/select-button";
+import { EmptyState } from "@/components/empty-state";
 
 const TYPE_LABELS = { EMPLOYEE: "Employee", CONTRACTOR: "Contractor" } as const;
 
@@ -16,15 +17,19 @@ export function EmployeesTable({ initialEmployees }: { initialEmployees: Employe
       <div className="mb-4 flex items-center justify-between">
         <h1 className="text-lg font-semibold text-neutral-900">Employees & Contractors</h1>
         <button
+          id="add-employee"
           onClick={() => setShowAdd(true)}
-          className="rounded-md bg-neutral-900 px-3 py-1.5 text-sm font-medium text-white hover:bg-neutral-800"
+          className="inline-flex min-h-11 items-center rounded-md bg-neutral-900 px-4 text-sm font-medium text-white hover:bg-neutral-800"
         >
           + Add
         </button>
       </div>
 
-      <div className="overflow-hidden rounded-lg border border-neutral-200 bg-white">
-        <table className="w-full text-left text-sm">
+      {employees.length === 0 ? (
+        <EmptyState body="Add an employee or contractor so hours can be attributed to them." actionLabel="Add someone" href="#add-employee" />
+      ) : (
+      <div className="max-w-full overflow-x-auto rounded-lg border border-neutral-200 bg-white">
+        <table className="stack-on-mobile w-full text-left text-sm">
           <thead className="border-b border-neutral-200 bg-neutral-50 text-xs uppercase tracking-wide text-neutral-500">
             <tr>
               <th className="px-4 py-2 font-medium">Name</th>
@@ -36,13 +41,13 @@ export function EmployeesTable({ initialEmployees }: { initialEmployees: Employe
           <tbody>
             {employees.map((e) => (
               <tr key={e.id} className="border-b border-neutral-100 last:border-0 hover:bg-neutral-50">
-                <td className="px-4 py-2">
-                  <Link href={`/employees/${e.id}`} prefetch={false} className="font-medium text-neutral-900 hover:underline">
+                <td className="px-4 py-2" data-label="Name">
+                  <Link href={`/employees/${e.id}`} prefetch={false} className="inline-flex min-h-11 items-center font-medium text-neutral-900 hover:underline">
                     {e.name}
                   </Link>
                 </td>
-                <td className="px-4 py-2 text-neutral-600">{TYPE_LABELS[e.type]}</td>
-                <td className="px-4 py-2 text-neutral-600">
+                <td className="px-4 py-2 text-neutral-600" data-label="Type">{TYPE_LABELS[e.type]}</td>
+                <td className="px-4 py-2 text-neutral-600" data-label="Hourly rate">
                   ${Number(e.hourlyRate).toFixed(2)}/hr
                   {Number(e.hourlyRate) === 0 && (
                     <span className="ml-2 rounded-full bg-amber-100 px-1.5 py-0.5 text-[10px] font-medium text-amber-700">
@@ -50,19 +55,13 @@ export function EmployeesTable({ initialEmployees }: { initialEmployees: Employe
                     </span>
                   )}
                 </td>
-                <td className="px-4 py-2 text-neutral-600">{e.active ? "Active" : "Inactive"}</td>
+                <td className="px-4 py-2 text-neutral-600" data-label="Status">{e.active ? "Active" : "Inactive"}</td>
               </tr>
             ))}
-            {employees.length === 0 && (
-              <tr>
-                <td colSpan={4} className="px-4 py-8 text-center text-neutral-400">
-                  No employees or contractors yet.
-                </td>
-              </tr>
-            )}
           </tbody>
         </table>
       </div>
+      )}
 
       {showAdd && (
         <AddEmployeeModal

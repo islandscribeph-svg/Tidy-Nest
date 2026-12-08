@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { formatEasternDateTime } from "@/lib/eastern-time";
 import { presentClientJson } from "@/lib/present";
 import { ExportLinks } from "@/components/export-links";
+import { EmptyState } from "@/components/empty-state";
 
 export const dynamic = "force-dynamic";
 
@@ -44,7 +45,7 @@ export default async function ActivityPage({
   }).toString()}`;
 
   return (
-    <div className="p-6">
+    <div className="max-w-full p-4 md:p-6">
       <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
         <div>
           <h1 className="text-lg font-semibold text-neutral-900">Activity</h1>
@@ -52,10 +53,10 @@ export default async function ActivityPage({
         </div>
         <ExportLinks href={exportHref} />
       </div>
-      <form className="mb-4 flex flex-wrap items-end gap-2" method="get">
+      <form className="mb-4 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:flex lg:flex-wrap lg:items-end" method="get">
         <label className="text-xs text-neutral-600">
           User
-          <select className="input mt-1 min-h-10" name="user" defaultValue={query.user ?? ""}>
+          <select className="input mt-1 min-h-11" name="user" defaultValue={query.user ?? ""}>
             <option value="">Everyone</option>
             {staff.map((user) => (
               <option key={user.id} value={user.id}>
@@ -66,26 +67,33 @@ export default async function ActivityPage({
         </label>
         <label className="text-xs text-neutral-600">
           Record
-          <input className="input mt-1 min-h-10" name="record" defaultValue={query.record ?? ""} placeholder="deal, contact, export" />
+          <input className="input mt-1 min-h-11" name="record" defaultValue={query.record ?? ""} placeholder="deal, contact, export" />
         </label>
         <label className="text-xs text-neutral-600">
           Type
-          <input className="input mt-1 min-h-10" name="type" defaultValue={query.type ?? ""} placeholder="edit, stage, sign-in" />
+          <input className="input mt-1 min-h-11" name="type" defaultValue={query.type ?? ""} placeholder="edit, stage, sign-in" />
         </label>
         <label className="text-xs text-neutral-600">
           From
-          <input className="input mt-1 min-h-10" type="date" name="from" defaultValue={query.from ?? ""} />
+          <input className="input mt-1 min-h-11" type="date" name="from" defaultValue={query.from ?? ""} />
         </label>
         <label className="text-xs text-neutral-600">
           To
-          <input className="input mt-1 min-h-10" type="date" name="to" defaultValue={query.to ?? ""} />
+          <input className="input mt-1 min-h-11" type="date" name="to" defaultValue={query.to ?? ""} />
         </label>
-        <button className="min-h-10 rounded-md bg-neutral-900 px-3 text-sm text-white" type="submit">
+        <button className="inline-flex min-h-11 items-center justify-center rounded-md bg-neutral-900 px-4 text-sm text-white" type="submit">
           Filter
         </button>
       </form>
-      <div className="overflow-x-auto rounded-lg border border-neutral-200 bg-white">
-        <table className="w-full min-w-[760px] text-left text-sm">
+      {total === 0 && !query.user && !query.record && !query.type && !query.from && !query.to ? (
+        <EmptyState
+          body="Edits, stage moves, and sign-ins will show up here."
+          actionLabel="Go to Today"
+          href="/today"
+        />
+      ) : (
+      <div className="max-w-full overflow-x-auto rounded-lg border border-neutral-200 bg-white">
+        <table className="stack-on-mobile w-full text-left text-sm md:min-w-[760px]">
           <thead className="border-b border-neutral-200 bg-neutral-50 text-xs uppercase tracking-wide text-neutral-500">
             <tr>
               <th className="px-4 py-2">When</th>
@@ -100,27 +108,28 @@ export default async function ActivityPage({
           <tbody>
             {rows.map((event) => (
               <tr key={event.id} className="border-b border-neutral-100">
-                <td className="px-4 py-3">{formatEasternDateTime(event.createdAt)}</td>
-                <td className="px-4 py-3">{event.user?.name ?? "—"}</td>
-                <td className="px-4 py-3">{event.action}</td>
-                <td className="px-4 py-3">
+                <td className="px-4 py-3" data-label="When">{formatEasternDateTime(event.createdAt)}</td>
+                <td className="px-4 py-3" data-label="Who">{event.user?.name ?? "Unknown"}</td>
+                <td className="px-4 py-3" data-label="Type">{event.action}</td>
+                <td className="px-4 py-3" data-label="Record">
                   {event.recordType} {event.recordId}
                 </td>
-                <td className="px-4 py-3">{event.field ?? "—"}</td>
-                <td className="px-4 py-3">{event.oldValue ?? "—"}</td>
-                <td className="px-4 py-3">{event.newValue ?? "—"}</td>
+                <td className="px-4 py-3" data-label="Field">{event.field ?? "None"}</td>
+                <td className="px-4 py-3" data-label="Old">{event.oldValue ?? "None"}</td>
+                <td className="px-4 py-3" data-label="New">{event.newValue ?? "None"}</td>
               </tr>
             ))}
             {rows.length === 0 && (
               <tr>
-                <td colSpan={7} className="px-4 py-8 text-center text-neutral-400">
-                  No activity yet.
+                <td colSpan={7} className="px-4 py-8 text-center text-neutral-400" data-label="Activity">
+                  No activity matches those filters.
                 </td>
               </tr>
             )}
           </tbody>
         </table>
       </div>
+      )}
       <div className="mt-3 flex gap-2 text-sm">
         {page > 1 && (
           <Link className="min-h-10 underline" href={`/activity?page=${page - 1}`}>

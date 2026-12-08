@@ -72,7 +72,7 @@ export function DataImportPanel({ initialCounts }: { initialCounts: { deals: num
         type="file"
         accept=".xlsx"
         onChange={(e) => setFileName(e.target.files?.[0]?.name ?? null)}
-        className="mt-1 block w-full text-sm"
+        className="mt-1 block min-h-11 w-full text-sm file:min-h-11"
       />
 
       <label className="mt-3 block text-xs font-medium text-neutral-700">
@@ -83,14 +83,14 @@ export function DataImportPanel({ initialCounts }: { initialCounts: { deals: num
         value={confirmText}
         onChange={(e) => setConfirmText(e.target.value)}
         placeholder={CONFIRM_TEXT}
-        className="mt-1 w-full rounded-md border border-neutral-300 px-2.5 py-1.5 text-sm"
+        className="mt-1 min-h-11 w-full rounded-md border border-neutral-300 px-3 text-sm"
       />
 
       <button
         type="button"
         disabled={!canSubmit}
         onClick={handleSubmit}
-        className="mt-4 rounded-md bg-red-700 px-3.5 py-1.5 text-sm font-medium text-white hover:bg-red-800 disabled:cursor-default disabled:opacity-40"
+        className="mt-4 inline-flex min-h-11 items-center rounded-md bg-red-700 px-4 text-sm font-medium text-white hover:bg-red-800 disabled:cursor-default disabled:opacity-40"
       >
         {submitting ? "Wiping and reimporting…" : "Wipe and reimport"}
       </button>

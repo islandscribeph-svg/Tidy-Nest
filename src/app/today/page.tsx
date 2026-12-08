@@ -6,6 +6,7 @@ import { prisma } from "@/lib/prisma";
 import { STAGE_LABELS } from "@/lib/pipeline";
 import { presentDeal } from "@/lib/present";
 import { buildToday, greetingForHour, type TodayItem } from "@/lib/today";
+import { EmptyState } from "@/components/empty-state";
 
 export const dynamic = "force-dynamic";
 
@@ -107,6 +108,14 @@ export default async function TodayPage() {
           </div>
         ))}
       </div>
+      {deals.length === 0 ? (
+        <EmptyState
+          body="Add a lead and Today will list what needs you."
+          actionLabel="Add a lead"
+          action="new-lead"
+        />
+      ) : (
+        <>
       <Section
         title="Overdue"
         hint="A consult or start date has passed, and the project is still a lead."
@@ -131,6 +140,8 @@ export default async function TodayPage() {
         empty="No consultations coming up."
         items={buckets.consultations}
       />
+        </>
+      )}
     </div>
   );
 }

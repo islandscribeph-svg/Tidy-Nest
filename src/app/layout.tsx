@@ -37,6 +37,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         <DevBadgeOffset />
         {user && asOf ? (
           <AppShell
+            userId={user.id}
             userName={user.name}
             role={user.role}
             brandColor={brandColor()}

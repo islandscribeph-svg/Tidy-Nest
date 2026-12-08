@@ -178,6 +178,17 @@ model PasswordResetToken {
   createdAt DateTime  @default(now())
 }
 
+// Failed password sign-ins and forgot-password requests. Rows older than the
+// window are deleted on the next check. No passwords are stored.
+model AuthThrottle {
+  id        String   @id @default(cuid())
+  scope     String
+  subject   String
+  createdAt DateTime @default(now())
+
+  @@index([scope, subject, createdAt])
+}
+
 model Contact {
   id            String   @id @default(cuid())
   firstName     String

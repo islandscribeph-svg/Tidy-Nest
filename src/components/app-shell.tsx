@@ -6,6 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { CalendarDays, House, Menu, Plus, Search, SquareKanban, Users } from "lucide-react";
 import { CommandBar } from "@/components/command-bar";
 import { NewLeadModal } from "@/components/new-lead-modal";
+import { WelcomeTour } from "@/components/welcome-tour";
 import { roleLabel } from "@/lib/roles";
 import { APP_VERSION } from "@/lib/version";
 
@@ -36,6 +37,7 @@ function active(pathname: string, href: string) {
 
 export function AppShell({
   children,
+  userId,
   userName,
   role,
   brandColor,
@@ -43,6 +45,7 @@ export function AppShell({
   snapshotLabel,
 }: {
   children: ReactNode;
+  userId: string;
   userName: string;
   role: string;
   brandColor: string;
@@ -68,8 +71,15 @@ export function AppShell({
         setSearchOpen(true);
       }
     }
+    function onNewLead() {
+      setNewLead(true);
+    }
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    window.addEventListener("tidynest-new-lead", onNewLead);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("tidynest-new-lead", onNewLead);
+    };
   }, []);
 
   async function signOut() {
@@ -121,7 +131,7 @@ export function AppShell({
             <button
               type="button"
               onClick={() => setSearchOpen(true)}
-              className="inline-flex min-h-10 items-center gap-2 rounded-full bg-white/10 px-3 text-sm text-white"
+              className="inline-flex min-h-11 items-center gap-2 rounded-full bg-white/10 px-3 text-sm text-white"
               aria-label="Search"
             >
               <Search size={16} />
@@ -130,7 +140,7 @@ export function AppShell({
             <button
               type="button"
               onClick={() => setNewLead(true)}
-              className="inline-flex min-h-10 items-center gap-1 rounded-full bg-white px-3 text-sm font-medium text-[#1c2116]"
+              className="inline-flex min-h-11 items-center gap-1 rounded-full bg-white px-3 text-sm font-medium text-[#1c2116]"
             >
               <Plus size={16} />
               New lead
@@ -139,7 +149,7 @@ export function AppShell({
               <span>
                 {userName} <span className="text-white/60">· {roleLabel(role)}</span>
               </span>
-              <button type="button" onClick={signOut} className="rounded-full px-2 py-1 hover:bg-white/10">
+              <button type="button" onClick={signOut} className="inline-flex min-h-11 items-center rounded-full px-3 hover:bg-white/10">
                 Sign out
               </button>
             </div>
@@ -173,7 +183,7 @@ export function AppShell({
         </div>
       )}
 
-      <div className="min-h-0 flex-1 overflow-auto pb-20 md:pb-0">{children}</div>
+      <div className="min-h-0 min-w-0 flex-1 overflow-auto pb-20 md:pb-0">{children}</div>
 
       <nav className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-[#e4dfd2] bg-white md:hidden">
         {PRIMARY.map((link) => {
@@ -208,6 +218,7 @@ export function AppShell({
         Tidy Nest {APP_VERSION} · {snapshotLabel}
       </footer>
 
+      <WelcomeTour userId={userId} />
       <CommandBar open={searchOpen} onClose={() => setSearchOpen(false)} onNewLead={() => setNewLead(true)} />
       {newLead && (
         <NewLeadModal

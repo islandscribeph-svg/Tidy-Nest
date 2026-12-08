@@ -18,7 +18,7 @@
   "hyperdrive": [
     {
       "binding": "HYPERDRIVE",
-      "id": "00000000000000000000000000000000",
+      "id": "a9a140b2fa894b499224b9d2d80c5528",
       "localConnectionString": "postgresql://postgres:postgres@127.0.0.1:5432/tidynest"
     }
   ],
@@ -26,7 +26,7 @@
     "crons": ["0 11 * * *"]
   },
   "vars": {
-    "APP_ORIGIN": "http://localhost:8787",
+    "APP_ORIGIN": "https://tidy-nest.itspeps.workers.dev",
     "PASSWORD_LOGIN_ENABLED": "1",
     "GOOGLE_SHEETS_BACKUP_ENABLED": "",
     "SLACK_NOTIFICATIONS_ENABLED": ""

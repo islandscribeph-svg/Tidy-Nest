@@ -5,6 +5,7 @@ import { calendarKey, easternDateInputValue, easternParts } from "@/lib/eastern-
 import { STAGE_COLORS, projectDate } from "@/lib/pipeline";
 import type { DealSummary } from "@/lib/types";
 import { DealDrawer } from "@/components/deal-drawer";
+import { EmptyState } from "@/components/empty-state";
 
 const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const MONTH_NAMES = [
@@ -35,6 +36,7 @@ export function CalendarView({
   const [year, setYear] = useState(todayParts.year);
   const [month, setMonth] = useState(todayParts.month - 1); // 0-indexed
   const [selectedDealId, setSelectedDealId] = useState<string | null>(null);
+  const [selectedDay, setSelectedDay] = useState<string | null>(easternDateInputValue());
   const [dealList, setDealList] = useState<DealSummary[]>(deals);
 
   const dealsByDay = useMemo(() => {
@@ -84,27 +86,32 @@ export function CalendarView({
 
   return (
     <div className="flex h-full flex-col">
-      <div className="flex items-center justify-between border-b border-neutral-200 bg-white px-6 py-3">
+      <div className="flex items-center justify-between gap-2 border-b border-neutral-200 bg-white px-3 py-3 md:px-6">
         <h1 className="text-lg font-semibold text-neutral-900">Calendar</h1>
-        <div className="flex items-center gap-2">
+        <div className="flex min-w-0 items-center gap-1">
           <button
+            type="button"
             onClick={() => goToMonth(-1)}
-            className="rounded-md px-2 py-1 text-sm text-neutral-500 hover:bg-neutral-100"
+            aria-label="Previous month"
+            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md text-neutral-600 hover:bg-neutral-100"
           >
             ‹
           </button>
-          <span className="w-40 text-center text-sm font-medium text-neutral-800">
+          <span className="min-w-0 flex-1 text-center text-sm font-medium text-neutral-800">
             {MONTH_NAMES[month]} {year}
           </span>
           <button
+            type="button"
             onClick={() => goToMonth(1)}
-            className="rounded-md px-2 py-1 text-sm text-neutral-500 hover:bg-neutral-100"
+            aria-label="Next month"
+            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md text-neutral-600 hover:bg-neutral-100"
           >
             ›
           </button>
           <button
+            type="button"
             onClick={goToToday}
-            className="ml-2 rounded-md border border-neutral-300 px-2.5 py-1 text-xs font-medium text-neutral-600 hover:bg-neutral-100"
+            className="inline-flex min-h-11 items-center rounded-md border border-neutral-300 px-3 text-sm font-medium text-neutral-700 hover:bg-neutral-100"
           >
             Today
           </button>
@@ -119,7 +126,60 @@ export function CalendarView({
         ))}
       </div>
 
-      <div className="grid flex-1 auto-rows-fr grid-cols-7 overflow-y-auto">
+      {dealList.length === 0 && (
+        <div className="p-4">
+          <EmptyState
+            body="Dates from your projects will land on this calendar."
+            actionLabel="Add a lead"
+            action="new-lead"
+          />
+        </div>
+      )}
+
+      <div className="grid grid-cols-7 md:hidden">
+        {cells.map((cell, i) => {
+          const dayDeals = cell.key ? (dealsByDay.get(cell.key) ?? []) : [];
+          const selected = cell.key === selectedDay;
+          return (
+            <button
+              key={i}
+              type="button"
+              disabled={!cell.day}
+              onClick={() => cell.key && setSelectedDay(cell.key)}
+              className={`flex min-h-11 flex-col items-center justify-center border-b border-r border-neutral-100 text-sm ${
+                selected ? "bg-[#1c2116] text-white" : "bg-white text-neutral-700"
+              }`}
+            >
+              {cell.day}
+              {dayDeals.length > 0 && (
+                <span className={`mt-0.5 h-1.5 w-1.5 rounded-full ${selected ? "bg-white" : "bg-[#5c6b3f]"}`} />
+              )}
+            </button>
+          );
+        })}
+      </div>
+      <div className="min-h-0 flex-1 overflow-y-auto bg-white md:hidden">
+        {(selectedDay ? (dealsByDay.get(selectedDay) ?? []) : []).length === 0 ? (
+          <p className="px-4 py-6 text-sm text-neutral-500">Nothing on this day.</p>
+        ) : (
+          (dealsByDay.get(selectedDay ?? "") ?? []).map((deal) => {
+            const name = [deal.contact.firstName, deal.contact.lastName].filter(Boolean).join(" ") || "Unnamed";
+            const label = deal.displayName || (deal.title ? `${name} - ${deal.title}` : name);
+            return (
+              <button
+                key={deal.id}
+                type="button"
+                onClick={() => setSelectedDealId(deal.id)}
+                className="flex min-h-14 w-full items-center border-b border-[#f0ece3] px-4 text-left text-sm"
+              >
+                {label}
+              </button>
+            );
+          })
+        )}
+      </div>
+
+      <div className="hidden min-h-0 flex-1 auto-rows-fr grid-cols-7 overflow-y-auto md:grid">
         {cells.map((cell, i) => {
           const dayDeals = cell.key ? (dealsByDay.get(cell.key) ?? []) : [];
           const isToday = cell.key === todayKey;
@@ -144,7 +204,7 @@ export function CalendarView({
                         <button
                           key={deal.id}
                           onClick={() => setSelectedDealId(deal.id)}
-                          className="flex items-center gap-1 truncate rounded px-1 py-0.5 text-left text-[11px] text-neutral-700 hover:bg-neutral-100"
+                          className="flex min-h-8 items-center gap-1 truncate rounded px-1 py-1 text-left text-xs text-neutral-700 hover:bg-neutral-100"
                           title={label}
                         >
                           <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${colors.dot}`} />

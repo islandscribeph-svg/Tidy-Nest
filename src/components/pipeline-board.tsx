@@ -21,6 +21,7 @@ import { DealCard } from "@/components/deal-card";
 import { ExportLinks } from "@/components/export-links";
 import { DealDrawer } from "@/components/deal-drawer";
 import { ViewsMenu } from "@/components/views-menu";
+import { EmptyState } from "@/components/empty-state";
 
 export function PipelineBoard({
   initialDeals,
@@ -42,6 +43,8 @@ export function PipelineBoard({
   const [stageFilter, setStageFilter] = useState("all");
   const [yearFilter, setYearFilter] = useState("all");
   const [phoneStage, setPhoneStage] = useState<Stage>("NEW_LEAD");
+  const [moveTarget, setMoveTarget] = useState<DealSummary | null>(null);
+  const [moveNote, setMoveNote] = useState<string | null>(null);
   const [dragReady, setDragReady] = useState(false);
   useEffect(() => setDragReady(true), []);
 
@@ -100,6 +103,17 @@ export function PipelineBoard({
 
   function handleDealSaved(updated: Partial<DealSummary> & { id: string }) {
     setDeals((ds) => ds.map((d) => (d.id === updated.id ? { ...d, ...updated } : d)));
+  }
+
+  const stages = [...MAIN_STAGES, ...EXIT_STAGES];
+  const boardIsEmpty = deals.length === 0 && !query.trim() && stageFilter === "all" && yearFilter === "all";
+
+  async function chooseStage(stage: Stage) {
+    if (!moveTarget) return;
+    const id = moveTarget.id;
+    setMoveTarget(null);
+    await moveDeal(id, stage);
+    setMoveNote(`Moved to ${STAGE_LABELS[stage]}.`);
   }
 
   const filterQuery = { q: query, stage: stageFilter, year: yearFilter };
@@ -161,38 +175,79 @@ export function PipelineBoard({
           })}
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto bg-white">
-          {(dealsByStage.get(phoneStage) ?? []).length === 0 && (
-            <p className="px-4 py-10 text-center text-sm text-neutral-500">No projects in {STAGE_LABELS[phoneStage]}.</p>
-          )}
-          {(dealsByStage.get(phoneStage) ?? []).map((deal) => (
-            <div key={deal.id} className="border-b border-[#f0ece3]">
-              <div onClick={() => setSelectedDealId(deal.id)} className="cursor-pointer">
-                <DealCard deal={deal} className="py-3" />
-              </div>
-              <label className="flex items-center gap-2 px-3 pb-3 text-sm text-neutral-600">
-                Move to
-                <select
-                  value={deal.stage}
-                  onChange={(event) => {
-                    const next = event.target.value as Stage;
-                    setPhoneStage(next);
-                    void moveDeal(deal.id, next);
-                  }}
-                  className="min-h-11 flex-1 rounded-xl border border-[#e4dfd2] bg-white px-2"
-                >
-                  {[...MAIN_STAGES, ...EXIT_STAGES].map((stage) => (
-                    <option key={stage} value={stage}>
-                      {STAGE_LABELS[stage]}
-                    </option>
-                  ))}
-                </select>
-              </label>
+          {moveNote && <p className="px-4 pt-3 text-sm text-[#3f4c28]">{moveNote}</p>}
+          {boardIsEmpty ? (
+            <div className="p-4">
+              <EmptyState
+                body="Add your first lead and it will show up here, ready to move through the stages."
+                actionLabel="Add a lead"
+                action="new-lead"
+              />
             </div>
-          ))}
+          ) : (
+            <>
+              {(dealsByStage.get(phoneStage) ?? []).length === 0 && (
+                <p className="px-4 py-10 text-center text-sm text-neutral-500">No projects in {STAGE_LABELS[phoneStage]}.</p>
+              )}
+              {(dealsByStage.get(phoneStage) ?? []).map((deal) => (
+                <div key={deal.id} className="border-b border-[#f0ece3]">
+                  <div onClick={() => setSelectedDealId(deal.id)} className="cursor-pointer">
+                    <DealCard deal={deal} className="py-3" />
+                  </div>
+                  <div className="px-3 pb-3">
+                    <button
+                      type="button"
+                      onClick={() => setMoveTarget(deal)}
+                      className="inline-flex min-h-11 items-center rounded-full border border-[#e4dfd2] bg-white px-4 text-sm font-medium text-[#1c2116]"
+                    >
+                      Move
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </>
+          )}
         </div>
       </div>
+      {moveTarget && (
+        <div className="fixed inset-0 z-40 flex items-end bg-black/40 md:hidden" role="dialog" aria-label="Move project">
+          <div className="max-h-[85vh] w-full overflow-y-auto rounded-t-2xl bg-white p-4 pb-8">
+            <p className="text-base font-semibold text-[#1c2116]">Move {moveTarget.displayName}</p>
+            <p className="mt-1 text-sm text-neutral-600">Choose the new stage. The project stays in this app.</p>
+            <div className="mt-3 grid gap-2">
+              {stages.map((stage) => (
+                <button
+                  key={stage}
+                  type="button"
+                  disabled={stage === moveTarget.stage}
+                  onClick={() => void chooseStage(stage)}
+                  className="min-h-11 rounded-xl border border-[#e4dfd2] px-3 text-left text-sm disabled:bg-[#f4f1ea] disabled:text-neutral-400"
+                >
+                  {STAGE_LABELS[stage]}
+                  {stage === moveTarget.stage ? " (current)" : ""}
+                </button>
+              ))}
+            </div>
+            <button
+              type="button"
+              onClick={() => setMoveTarget(null)}
+              className="mt-3 inline-flex min-h-11 w-full items-center justify-center rounded-full border border-[#e4dfd2] text-sm"
+            >
+              Cancel
+            </button>
+          </div>
+        </div>
+      )}
 
-      {dragReady ? (
+      {boardIsEmpty ? (
+        <div className="hidden flex-1 p-6 md:block">
+          <EmptyState
+            body="Add your first lead and it will show up here, ready to move through the stages."
+            actionLabel="Add a lead"
+            action="new-lead"
+          />
+        </div>
+      ) : dragReady ? (
       <DndContext sensors={sensors} onDragStart={handleDragStart} onDragEnd={handleDragEnd}>
         <div className="hidden min-h-0 flex-1 gap-4 overflow-x-auto p-6 md:flex">
           {MAIN_STAGES.map((stage) => (

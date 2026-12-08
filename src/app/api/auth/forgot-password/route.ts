@@ -4,6 +4,8 @@ import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { sendPasswordResetEmail } from "@/lib/email";
 import { staffAccessError } from "@/lib/staff-users";
+import { LOCKOUT_MESSAGE, clientIp } from "@/lib/auth-rate-limit";
+import { checkThrottle, recordThrottle } from "@/lib/auth-throttle";
 
 const schema = z.object({ email: z.string().email() });
 
@@ -18,6 +20,16 @@ export async function POST(req: NextRequest) {
   }
 
   const email = parsed.data.email.toLowerCase();
+  const ip = clientIp(req.headers);
+  const limit = await checkThrottle("forgot", email, ip);
+  if (limit.locked) {
+    return NextResponse.json(
+      { error: LOCKOUT_MESSAGE },
+      { status: 429, headers: { "Retry-After": String(limit.retryAfterSeconds) } },
+    );
+  }
+  await recordThrottle("forgot", email, ip);
+
   const user = staffAccessError(email)
     ? null
     : await prisma.user.findFirst({ where: { email: { equals: email, mode: "insensitive" } } });

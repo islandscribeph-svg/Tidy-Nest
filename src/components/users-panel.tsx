@@ -41,19 +41,19 @@ export function UsersPanel({ users, currentUserId }: { users: UserRow[]; current
       <ul className="mt-4 space-y-3">
         {users.map((user) => (
           <li key={user.id} className="rounded-2xl border border-[#e4dfd2] bg-white p-4">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div>
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div className="min-w-0">
                 <p className="font-medium text-[#1c2116]">
                   {user.name}
                   {user.id === currentUserId ? " (you)" : ""}
                 </p>
-                <p className="text-sm text-neutral-600">{user.email}</p>
+                <p className="truncate text-sm text-neutral-600">{user.email}</p>
                 <p className="text-xs text-neutral-500">{roleLabel(user.role)}</p>
               </div>
               <label className="text-sm text-neutral-600">
                 Role
                 <select
-                  className="ml-2 min-h-11 rounded-xl border border-[#e4dfd2] bg-white px-3"
+                  className="mt-1 min-h-11 w-full rounded-xl border border-[#e4dfd2] bg-white px-3 sm:ml-2 sm:mt-0 sm:w-auto"
                   value={user.role === "ADMIN" ? "ADMIN" : "MEMBER"}
                   disabled={pending === user.id}
                   onChange={(event) => changeRole(user, event.target.value as "ADMIN" | "MEMBER")}

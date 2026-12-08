@@ -63,22 +63,22 @@ export function IntegrationsPanel({
         <h3 className="font-medium">Google Sheets backup</h3>
         <p className="mt-1 text-neutral-600">{sheets.detail}</p>
         <p className="mt-1 text-xs text-neutral-500">Last run: {backupLabel}</p>
-        <button type="button" className="mt-3 min-h-10 rounded-md bg-neutral-900 px-3 text-white" onClick={backup}>
+        <button type="button" className="mt-3 inline-flex min-h-11 items-center rounded-md bg-neutral-900 px-3 text-white" onClick={backup}>
           Back up now
         </button>
       </article>
       <article className="rounded-lg border border-neutral-200 bg-white p-4 text-sm">
         <h3 className="font-medium">Slack</h3>
         <p className="mt-1 text-neutral-600">{slack.detail}</p>
-        <label className="mt-2 flex min-h-10 items-center gap-2">
-          <input type="checkbox" checked={lead} onChange={(event) => { setLead(event.target.checked); saveSlack({ slackNotifyLead: event.target.checked }); }} />
+        <label className="mt-2 flex min-h-11 items-center gap-3">
+          <input className="h-6 w-6" type="checkbox" checked={lead} onChange={(event) => { setLead(event.target.checked); saveSlack({ slackNotifyLead: event.target.checked }); }} />
           New lead
         </label>
-        <label className="flex min-h-10 items-center gap-2">
-          <input type="checkbox" checked={stage} onChange={(event) => { setStage(event.target.checked); saveSlack({ slackNotifyStage: event.target.checked }); }} />
+        <label className="flex min-h-11 items-center gap-3">
+          <input className="h-6 w-6" type="checkbox" checked={stage} onChange={(event) => { setStage(event.target.checked); saveSlack({ slackNotifyStage: event.target.checked }); }} />
           Stage change
         </label>
-        <button type="button" className="mt-2 min-h-10 rounded-md border px-3" onClick={() => saveSlack({ test: true })}>
+        <button type="button" className="mt-2 inline-flex min-h-11 items-center rounded-md border px-3" onClick={() => saveSlack({ test: true })}>
           Send test message
         </button>
       </article>
@@ -86,10 +86,10 @@ export function IntegrationsPanel({
         <h3 className="font-medium">Calendar feed</h3>
         <p className="mt-1 text-neutral-600">{calendar.detail}</p>
         <div className="mt-3 flex flex-wrap gap-2">
-          <button type="button" className="min-h-10 rounded-md bg-neutral-900 px-3 text-white" onClick={() => feedLink(false)}>
+          <button type="button" className="inline-flex min-h-11 items-center rounded-md bg-neutral-900 px-3 text-white" onClick={() => feedLink(false)}>
             Create feed link
           </button>
-          <button type="button" className="min-h-10 rounded-md border px-3" onClick={() => feedLink(true)}>
+          <button type="button" className="inline-flex min-h-11 items-center rounded-md border px-3" onClick={() => feedLink(true)}>
             Revoke
           </button>
         </div>
@@ -98,7 +98,7 @@ export function IntegrationsPanel({
       <article className="rounded-lg border border-neutral-200 bg-white p-4 text-sm">
         <h3 className="font-medium">Drive links</h3>
         <p className="mt-1 text-neutral-600">No Drive API. Copy existing project Drive links onto clients that do not have one.</p>
-        <button type="button" className="mt-3 min-h-10 rounded-md border px-3" onClick={importDrive}>
+        <button type="button" className="mt-3 inline-flex min-h-11 items-center rounded-md border px-3" onClick={importDrive}>
           Copy project Drive links
         </button>
       </article>

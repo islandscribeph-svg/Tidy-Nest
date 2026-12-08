@@ -1,5 +1,7 @@
 # Copy to .dev.vars for `wrangler dev`. Do not commit .dev.vars.
 # Hyperdrive local Postgres is set in wrangler.jsonc as localConnectionString.
+# wrangler.jsonc sets APP_ORIGIN to the live site. Override it here for local preview.
+APP_ORIGIN="http://localhost:8787"
 SESSION_SECRET="change-me-to-a-random-string"
 LEAD_INTAKE_SECRET="change-me-to-a-random-string"
 ALLOWED_USER_EMAILS="peps@tidynest.com,shannon@tidynest.com"

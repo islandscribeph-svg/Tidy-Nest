@@ -89,7 +89,7 @@ export function LoginForm({
                   <label className="block text-sm font-medium text-neutral-700" htmlFor="password">
                     Password
                   </label>
-                  <Link href="/forgot-password" className="text-xs text-neutral-500 hover:underline">
+                  <Link href="/forgot-password" className="inline-flex min-h-11 items-center text-sm text-neutral-500 hover:underline">
                     Forgot password?
                   </Link>
                 </div>
