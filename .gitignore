@@ -37,9 +37,12 @@ yarn-error.log*
 # vercel
 .vercel
 
-# Cloudflare / OpenNext build output and local secrets
+# Cloudflare / OpenNext build output and local secrets.
+# `npm run build:cloudflare` writes .open-next, and wrangler bundles that into
+# worker-embedded.js at deploy time. Do not commit either generated file.
 .open-next/
 .wrangler/
+worker-embedded.js
 .dev.vars
 !.dev.vars.example
 

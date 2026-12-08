@@ -9,6 +9,7 @@ import { ViewsMenu } from "@/components/views-menu";
 import { textMatch } from "@/lib/filter-presets";
 import { SHANNON_APPROVAL } from "@/lib/field-edits";
 import { attentionHelp, attentionTitle } from "@/lib/needs-attention";
+import { EmptyState } from "@/components/empty-state";
 import type { ProblemCode } from "@/lib/data-problems";
 
 const FILTERS: { code: ProblemCode | "all"; label: string }[] = [
@@ -141,7 +142,13 @@ export function NeedsAttentionView({
           );
         })}
       </div>
-      {visible.length === 0 ? (
+      {problems.length === 0 ? (
+        <EmptyState
+          body="When a project is missing a date, a price, or a worksheet, it will show up here."
+          actionLabel="Open the pipeline"
+          href="/pipeline"
+        />
+      ) : visible.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-[#d9d3c4] bg-white px-4 py-10 text-center">
           <p className="text-base font-medium text-[#1c2116]">Nothing in this list.</p>
           <p className="mt-1 text-sm text-neutral-500">You are clear for this filter.</p>

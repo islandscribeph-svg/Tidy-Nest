@@ -80,7 +80,7 @@ export function SnapshotPanel({
       </p>
       {(boardId || itemCount != null) && (
         <p className="mt-2 text-xs text-neutral-500">
-          Last load: {itemCount ?? "—"} items
+          Last load: {itemCount ?? "unknown"} items
           {boardName ? ` · ${boardName}` : ""}
           {boardId ? ` · board ${boardId}` : ""}
         </p>
@@ -98,7 +98,7 @@ export function SnapshotPanel({
           type="button"
           onClick={loadFromPath}
           disabled={loading !== null || !snapshotPathConfigured}
-          className="rounded-md bg-neutral-900 px-3 py-2 text-sm font-medium text-white hover:bg-neutral-800 disabled:opacity-50"
+          className="inline-flex min-h-11 items-center rounded-md bg-neutral-900 px-3 text-sm font-medium text-white hover:bg-neutral-800 disabled:opacity-50"
         >
           {loading === "path" ? "Loading..." : "Load snapshot"}
         </button>
@@ -111,13 +111,13 @@ export function SnapshotPanel({
           type="file"
           accept="application/json,.json"
           onChange={(e) => setFile(e.target.files?.[0] ?? null)}
-          className="text-sm"
+          className="block min-h-11 w-full text-sm file:min-h-11"
         />
         <button
           type="button"
           onClick={loadFile}
           disabled={loading !== null}
-          className="rounded-md border border-neutral-300 px-3 py-2 text-sm font-medium text-neutral-700 hover:bg-neutral-50 disabled:opacity-50"
+          className="inline-flex min-h-11 items-center rounded-md border border-neutral-300 px-3 text-sm font-medium text-neutral-700 hover:bg-neutral-50 disabled:opacity-50"
         >
           {loading === "file" ? "Loading..." : "Upload snapshot file"}
         </button>

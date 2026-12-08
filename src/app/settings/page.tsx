@@ -30,7 +30,7 @@ export default async function SettingsPage() {
   const aliasDisplays = [...new Set(alias.rules.map((rule) => rule.display))];
 
   return (
-    <div className="max-w-2xl p-6">
+    <div className="max-w-2xl p-4 md:p-6">
       <h1 className="mb-4 text-lg font-semibold text-neutral-900">Settings</h1>
       <SnapshotPanel
         snapshotLabel={snapshotStatusLabel(run)}

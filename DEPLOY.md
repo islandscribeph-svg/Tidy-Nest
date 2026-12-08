@@ -27,9 +27,11 @@ Create a Postgres database if you do not already have one (Neon or Supabase are 
 npx wrangler hyperdrive create tidy-nest-db --connection-string "postgres://USER:PASSWORD@HOST:5432/DATABASE"
 ```
 
-Put the printed Hyperdrive id in `wrangler.jsonc` in place of `00000000000000000000000000000000`.
+The Hyperdrive id for `tidy-nest-db` is already in `wrangler.jsonc`. Do not put the database password in that file. Hyperdrive keeps the connection string.
 
-Set the public origin after the first deploy (the `*.workers.dev` host, or your custom domain):
+`APP_ORIGIN` is a plain var in `wrangler.jsonc` (`https://tidy-nest.itspeps.workers.dev`). It is not a secret. Do not run `wrangler secret put APP_ORIGIN`, or the secret would override the var.
+
+These secrets are already set on the live Worker. Set them only on a new account:
 
 ```bash
 npx wrangler secret put SESSION_SECRET
@@ -41,14 +43,6 @@ npx wrangler secret put GOOGLE_CLIENT_SECRET
 ```
 
 `ALLOWED_USER_EMAILS` is the two admin addresses, comma-separated, for example `peps@tidynest.com,shannon@tidynest.com`. Those accounts stay admins. `CLIENT_ALIAS_MAP` is JSON. Keep the real surname only in this secret.
-
-Then set the var (not a secret):
-
-```bash
-npx wrangler secret put APP_ORIGIN
-```
-
-Use the full origin with no trailing slash, such as `https://tidy-nest.<account>.workers.dev`.
 
 Optional, leave unset until you want them:
 
@@ -81,11 +75,37 @@ The script applies migrations on the target, dumps **data only** to a temp file,
 
 ## Deploy
 
+The live Worker was uploaded from a local bundle named `worker-embedded.js`. That file is build output. It is gitignored. A checkout can reproduce it:
+
 ```bash
-npm run deploy
+npm install
+npm run build:cloudflare
 ```
 
-That runs `prisma migrate deploy`, builds the Worker, applies a small cookie-parser patch the OpenNext bundle needs, and runs `opennextjs-cloudflare deploy`. You need `DATABASE_URL` and `DIRECT_URL` in the environment for the migrate step, and `wrangler login` for the upload.
+`build:cloudflare` runs `opennextjs-cloudflare build`, which writes `.open-next/` (also gitignored), then patches the cookie parser. `wrangler deploy` bundles `.open-next` into `worker-embedded.js` and uploads static files with the assets binding. Do not commit `.open-next/` or `worker-embedded.js`.
+
+From a machine logged in as islandscribeph@gmail.com, with the direct Postgres URL in the environment (not the Hyperdrive URL). This applies new migrations, including the sign-in throttle table. It does not reseed or replace project data:
+
+```bash
+npx wrangler login
+npx wrangler whoami
+DATABASE_URL="postgres://..." DIRECT_URL="postgres://..." npm run deploy
+```
+
+`npm run deploy` runs `prisma migrate deploy`, builds the Worker, applies the cookie-parser patch, and runs `opennextjs-cloudflare deploy`.
+
+`wrangler.jsonc` sets `APP_ORIGIN` to `https://tidy-nest.itspeps.workers.dev`. A deploy keeps that value. For local `wrangler dev`, set `APP_ORIGIN=http://localhost:8787` in `.dev.vars`.
+
+Secrets already on the Worker stay there. Do not run `scripts/migrate-data.sh` against the live database.
+
+Google sign-in is not configured on the current Worker: `GET /api/auth/google` redirects to `/login?error=google-not-configured`, and `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` are not bindings. After you create the OAuth client, set them without printing the values:
+
+```bash
+npx wrangler secret put GOOGLE_CLIENT_ID
+npx wrangler secret put GOOGLE_CLIENT_SECRET
+```
+
+Then redeploy so the new build picks up the bindings. Password sign-in stays available (`PASSWORD_LOGIN_ENABLED` is `1`).
 
 Local preview of the Worker build, without uploading:
 

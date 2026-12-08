@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { ExportLinks } from "@/components/export-links";
+import { EmptyState } from "@/components/empty-state";
 import { easternDateInputValue } from "@/lib/eastern-time";
 
 type HourRow = {
@@ -27,7 +28,7 @@ function dateInput(iso: string) {
 function dealLabel(deal: DealOption) {
   if (deal.displayName) return deal.displayName;
   const name = [deal.contact.firstName, deal.contact.lastName].filter(Boolean).join(" ");
-  return deal.title ? `${name} – ${deal.title}` : name;
+  return deal.title ? `${name}: ${deal.title}` : name;
 }
 
 export function HoursView() {
@@ -95,7 +96,7 @@ export function HoursView() {
   }
 
   return (
-    <div className="mx-auto max-w-5xl p-6">
+    <div className="mx-auto w-full max-w-5xl p-4 md:p-6">
       <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
       <div>
       <h1 className="text-lg font-semibold text-neutral-900">Hours</h1>
@@ -164,15 +165,22 @@ export function HoursView() {
           <button
             type="submit"
             disabled={saving}
-            className="rounded-md bg-neutral-900 px-3 py-2 text-sm font-medium text-white hover:bg-neutral-800 disabled:opacity-50"
+            className="inline-flex min-h-11 items-center rounded-md bg-neutral-900 px-4 text-sm font-medium text-white hover:bg-neutral-800 disabled:opacity-50"
           >
             {saving ? "Saving..." : "Add hours"}
           </button>
         </div>
       </form>
 
-      <div className="overflow-hidden rounded-lg border border-neutral-200 bg-white">
-        <table className="w-full text-left text-sm">
+      {entries.length === 0 ? (
+        <EmptyState
+          body="Log time with the form above. Hours stay in this app."
+          actionLabel="Go to Today"
+          href="/today"
+        />
+      ) : (
+      <div className="max-w-full overflow-x-auto rounded-lg border border-neutral-200 bg-white">
+        <table className="stack-on-mobile w-full text-left text-sm">
           <thead className="border-b border-neutral-200 bg-neutral-50 text-xs uppercase tracking-wide text-neutral-500">
             <tr>
               <th className="px-3 py-2 font-medium">Date</th>
@@ -187,32 +195,26 @@ export function HoursView() {
           <tbody>
             {entries.map((entry) => (
               <tr key={entry.id} className="border-b border-neutral-100 last:border-0">
-                <td className="px-3 py-2">{dateInput(entry.date)}</td>
-                <td className="px-3 py-2">{entry.personName}</td>
-                <td className="px-3 py-2">{entry.clientLabel || "—"}</td>
-                <td className="px-3 py-2">
-                  {entry.startTime}–{entry.endTime}
+                <td className="px-3 py-2" data-label="Date">{dateInput(entry.date)}</td>
+                <td className="px-3 py-2" data-label="Person">{entry.personName}</td>
+                <td className="px-3 py-2" data-label="Project">{entry.clientLabel || "None"}</td>
+                <td className="px-3 py-2" data-label="Time">
+                  {entry.startTime} to {entry.endTime}
                   {entry.breakMinutes ? ` · ${entry.breakMinutes}m break` : ""}
                 </td>
-                <td className="px-3 py-2">{entry.hours ?? "—"}</td>
-                <td className="px-3 py-2">{entry.notes || "—"}</td>
-                <td className="px-3 py-2 text-right">
-                  <button onClick={() => remove(entry.id)} className="text-xs text-neutral-400 hover:text-red-600">
+                <td className="px-3 py-2" data-label="Hours">{entry.hours ?? "None"}</td>
+                <td className="px-3 py-2" data-label="Notes">{entry.notes || "None"}</td>
+                <td className="px-3 py-2 text-right" data-label="Delete">
+                  <button onClick={() => remove(entry.id)} className="inline-flex min-h-11 items-center text-sm text-neutral-500 hover:text-red-600">
                     Delete
                   </button>
                 </td>
               </tr>
             ))}
-            {entries.length === 0 && (
-              <tr>
-                <td colSpan={7} className="px-3 py-8 text-center text-neutral-400">
-                  No hours logged yet.
-                </td>
-              </tr>
-            )}
           </tbody>
         </table>
       </div>
+      )}
     </div>
   );
 }

@@ -120,8 +120,8 @@ export function DealDrawer({
       <button type="button" className="hidden min-w-0 flex-1 md:block" aria-label="Close project" onClick={onClose} />
       <div className="flex h-full w-full max-w-xl flex-col bg-white shadow-2xl">
         <div className="flex items-center justify-between border-b border-neutral-200 px-5 py-4">
-          <h2 className="text-sm font-semibold text-neutral-900">{deal?.displayName || "Project details"}</h2>
-          <button onClick={onClose} className="rounded-md p-1 text-neutral-400 hover:bg-neutral-100">
+          <h2 className="min-w-0 truncate text-sm font-semibold text-neutral-900">{deal?.displayName || "Project details"}</h2>
+          <button onClick={onClose} aria-label="Close project" className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md text-neutral-500 hover:bg-neutral-100">
             <X size={18} />
           </button>
         </div>
@@ -141,14 +141,14 @@ export function DealDrawer({
                 {!deal.contactSaved ? (
                   <button
                     onClick={() => setShowSaveContact(true)}
-                    className="shrink-0 rounded-md bg-amber-500 px-3 py-1.5 text-xs font-medium text-white hover:bg-amber-600"
+                    className="inline-flex min-h-11 shrink-0 items-center rounded-md bg-amber-500 px-3 text-sm font-medium text-white hover:bg-amber-600"
                   >
                     Save Contact
                   </button>
                 ) : (
                   <button
                     onClick={() => setShowSaveContact(true)}
-                    className="shrink-0 rounded-md border border-neutral-300 px-3 py-1.5 text-xs font-medium text-neutral-600 hover:bg-neutral-50"
+                    className="inline-flex min-h-11 shrink-0 items-center rounded-md border border-neutral-300 px-3 text-sm font-medium text-neutral-600 hover:bg-neutral-50"
                   >
                     Edit contact
                   </button>
@@ -162,12 +162,12 @@ export function DealDrawer({
               <p className="text-xs text-neutral-400">{deal.contact.email || deal.contact.phone || "No contact info"}</p>
             </div>
 
-            <div className="flex gap-1 border-b border-neutral-200 px-5 pt-2">
+            <div className="flex gap-1 overflow-x-auto border-b border-neutral-200 px-4 pt-2 md:px-5">
               {tabs.map((tab) => (
                 <button
                   key={tab.key}
                   onClick={() => setActiveTab(tab.key)}
-                  className={`rounded-t-md px-3 py-1.5 text-xs font-medium ${
+                  className={`inline-flex min-h-11 shrink-0 items-center rounded-t-md px-3 text-sm font-medium ${
                     activeTab === tab.key
                       ? "border-b-2 border-neutral-900 text-neutral-900"
                       : "text-neutral-500 hover:text-neutral-700"

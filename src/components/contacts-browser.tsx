@@ -6,6 +6,7 @@ import { ExportLinks } from "@/components/export-links";
 import { SavedFilterBar } from "@/components/saved-filter-bar";
 import { ViewsMenu } from "@/components/views-menu";
 import { textMatch } from "@/lib/filter-presets";
+import { EmptyState } from "@/components/empty-state";
 
 export type ContactRow = {
   id: string;
@@ -86,8 +87,15 @@ export function ContactsBrowser({ contacts }: { contacts: ContactRow[] }) {
           <ExportLinks href="/api/exports/contacts" />
         </ViewsMenu>
       </div>
-      <div className="overflow-x-auto rounded-lg border border-neutral-200 bg-white">
-        <table className="w-full min-w-[720px] text-left text-sm">
+      {contacts.length === 0 ? (
+        <EmptyState
+          body="Contacts show up when you add a lead."
+          actionLabel="Add a lead"
+          action="new-lead"
+        />
+      ) : (
+      <div className="max-w-full overflow-x-auto rounded-lg border border-neutral-200 bg-white">
+        <table className="stack-on-mobile w-full text-left text-sm md:min-w-[720px]">
           <thead className="border-b border-neutral-200 bg-neutral-50 text-xs uppercase tracking-wide text-neutral-500">
             <tr>
               <th className="px-4 py-2 font-medium">Name</th>
@@ -100,23 +108,23 @@ export function ContactsBrowser({ contacts }: { contacts: ContactRow[] }) {
           <tbody>
             {page.map((contact) => (
               <tr key={contact.id} className="border-b border-neutral-100 last:border-0">
-                <td className="px-4 py-3 align-top font-medium text-neutral-900">
-                  <Link href={`/clients/${contact.id}`} prefetch={false} className="underline">
+                <td className="px-4 py-3 align-top font-medium text-neutral-900" data-label="Name">
+                  <Link href={`/clients/${contact.id}`} prefetch={false} className="inline-flex min-h-11 items-center underline">
                     {contact.firstName} {contact.lastName}
                   </Link>
                 </td>
-                <td className="px-4 py-3 align-top text-neutral-600">{contact.email || "—"}</td>
-                <td className="px-4 py-3 align-top text-neutral-600">{contact.phone || "—"}</td>
-                <td className="px-4 py-3 align-top text-neutral-600">{contact.place || "—"}</td>
-                <td className="px-4 py-3 align-top text-neutral-600">
+                <td className="px-4 py-3 align-top text-neutral-600" data-label="Email">{contact.email || "None"}</td>
+                <td className="px-4 py-3 align-top text-neutral-600" data-label="Phone">{contact.phone || "None"}</td>
+                <td className="px-4 py-3 align-top text-neutral-600" data-label="City / State">{contact.place || "None"}</td>
+                <td className="px-4 py-3 align-top text-neutral-600" data-label="Projects">
                   {contact.deals.length === 0 ? (
-                    "—"
+                    "None"
                   ) : (
                     <ul className="space-y-1">
                       {contact.deals.map((deal) => (
                         <li key={deal.id}>
                           {deal.service ? <span className="font-medium text-neutral-800">{deal.service}</span> : "No service"}
-                          {" — "}
+                          {": "}
                           {deal.displayName}
                           {deal.date && <span className="text-neutral-400"> ({deal.date})</span>}
                         </li>
@@ -128,14 +136,15 @@ export function ContactsBrowser({ contacts }: { contacts: ContactRow[] }) {
             ))}
             {page.length === 0 && (
               <tr>
-                <td colSpan={5} className="px-4 py-8 text-center text-neutral-400">
-                  No contacts yet.
+                <td colSpan={5} className="px-4 py-8 text-center text-neutral-400" data-label="Contacts">
+                  No contacts match that search.
                 </td>
               </tr>
             )}
           </tbody>
         </table>
       </div>
+      )}
       {shown < visible.length && (
         <button type="button" className="mt-3 min-h-10 rounded-md border border-neutral-300 px-3 text-sm" onClick={() => setShown((count) => count + PAGE_SIZE)}>
           Show more ({visible.length - shown} left)

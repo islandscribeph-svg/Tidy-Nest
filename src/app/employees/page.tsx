@@ -9,7 +9,7 @@ export default async function EmployeesPage() {
   const employees = await prisma.employee.findMany({ orderBy: { name: "asc" } });
 
   return (
-    <div className="p-6">
+    <div className="max-w-full p-4 md:p-6">
       <EmployeesTable initialEmployees={presentClientJson(employees) as unknown as EmployeeSummary[]} />
     </div>
   );
