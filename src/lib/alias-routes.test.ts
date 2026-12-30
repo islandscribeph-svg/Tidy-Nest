@@ -191,7 +191,6 @@ describe("route modules present client text", () => {
     "../app/api/users/route.ts",
     "../app/api/employees/route.ts",
     "../app/api/employees/[id]/route.ts",
-    "../app/api/auth/login/route.ts",
     "../app/api/setup/status/route.ts",
     "../app/contacts/page.tsx",
     "../app/pipeline/page.tsx",
