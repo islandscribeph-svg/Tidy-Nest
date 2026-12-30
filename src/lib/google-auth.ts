@@ -49,7 +49,12 @@ export function googleSignInDecision(identity: GoogleIdentity, expectedNonce: st
   return { ok: true, email, name };
 }
 
-// The two env accounts (Peps and Shannon) stay admins. Everyone else at tidynest.com starts as a member.
+// Shannon and the owner account stay admins even if ALLOWED_USER_EMAILS is unchanged.
+// Other allowlisted addresses also stay admins. Everyone else at tidynest.com starts as a member.
+export const BUILT_IN_ADMIN_EMAILS = ["admin@tidynest.com", "shannon@tidynest.com"];
+
 export function roleForNewGoogleUser(email: string, allowlist: string[]): "ADMIN" | "MEMBER" {
-  return allowlist.includes(email.trim().toLowerCase()) ? "ADMIN" : "MEMBER";
+  const normalized = email.trim().toLowerCase();
+  if (BUILT_IN_ADMIN_EMAILS.includes(normalized) || allowlist.includes(normalized)) return "ADMIN";
+  return "MEMBER";
 }

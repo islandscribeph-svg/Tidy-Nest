@@ -53,6 +53,9 @@ describe("version 2 rules", () => {
       true,
     );
     assert.equal(roleForNewGoogleUser("peps@tidynest.com", ["peps@tidynest.com", "shannon@tidynest.com"]), "ADMIN");
+    assert.equal(roleForNewGoogleUser("shannon@tidynest.com", ["peps@tidynest.com", "shannon@tidynest.com"]), "ADMIN");
+    assert.equal(roleForNewGoogleUser("admin@tidynest.com", ["peps@tidynest.com", "shannon@tidynest.com"]), "ADMIN");
+    assert.equal(roleForNewGoogleUser("ADMIN@TidyNest.com", []), "ADMIN");
     assert.equal(
       googleSignInDecision({ email: "a@gmail.com", email_verified: true, hd: "tidynest.com", nonce: "abc" }, "abc").ok,
       false,
